@@ -37,3 +37,13 @@ def provenance() -> dict:
     except FileNotFoundError:
         m = {}
     pkgs = {}
+    for p in ("pandas", "numpy", "duckdb", "matplotlib", "nltk", "geopy", "networkx",
+              "scikit-learn", "statsmodels"):
+        try:
+            pkgs[p] = version(p)
+        except PackageNotFoundError:
+            pkgs[p] = None
+    return {"dataset": m.get("dataset", C.DATASET_ID), "pulled_at_utc": m.get("pulled_at_utc"),
+            "rows_raw": m.get("rows"), "sha256": m.get("sha256"), "synthetic": m.get("synthetic", False),
+            "period": f"{C.PERIOD_START} to {C.PERIOD_END}", "seed": C.SEED,
+            "python": platform.python_version(), "packages": pkgs}
