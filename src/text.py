@@ -97,3 +97,15 @@ def classify(raw) -> str:
     for label, kws in RULES:
         if any(_token_matches(t, k) for t in toks for k in kws):
             return label
+    return OTHER
+
+
+def classify_series(s: pd.Series) -> pd.Series:
+    """Classify each distinct spelling once, then map back (about 800 distinct values)."""
+    uniq = pd.unique(s.astype("object"))
+    lookup = {u: classify(u if not pd.isna(u) else None) for u in uniq}
+    return s.astype("object").map(lookup)
+
+
+def spelling_groups(raws: pd.Series, max_distance: int = 2) -> pd.DataFrame:
+    """Group leftover spellings by edit distance (single-link) for review."""
