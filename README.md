@@ -94,3 +94,39 @@ The count model is worse than the baseline. Crashes fell about 6% from 2024 to 2
 over-predicts on average; last year's average is simply closer. The classifier beats its baseline but is still weak,
 which is expected without speed, weather or traffic volume.
 
+## Limits
+
+- Nothing here is causal.
+- It does not measure risk per trip or per mile.
+- It covers police-reported crashes only.
+- Vehicle type accuracy against hand labels is not reported yet: `labels/vehicle_labels.csv` holds the 200-spelling sample to label.
+
+## Run it
+
+```bash
+git clone https://github.com/Datascifer/ds_nyc.git
+cd ds_nyc
+python -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+python -m src.download
+pytest
+for n in notebooks/0*.ipynb; do jupyter nbconvert --to notebook --execute --inplace "$n"; done
+```
+
+Python 3.12 or newer. The download is six pages of 50,000 rows; the notebooks take about a minute.
+`python -m src.download --synthetic` writes fake data with the real schema for an offline run; charts made from it are stamped SYNTHETIC.
+
+## Layout
+
+```
+src/         config, download, clean, text, geo, graph, metrics, models, plots, findings, synthetic
+sql/         one file per metric
+notebooks/   01 to 06, in order
+tests/       pytest checks for cleaning, text mapping, queries, geo, graph and models
+dashboard/   index.html, style.css, app.js
+reports/     figures/, tables/, findings_draft.md
+labels/      vehicle type sample for hand labelling
+data/        not committed; rebuilt by src.download
+```
+
+Code: MIT. Data: NYC Open Data terms of use.
