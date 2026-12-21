@@ -113,3 +113,25 @@ def clean(df: pd.DataFrame, start: str = C.PERIOD_START, end: str = C.PERIOD_END
     df["vehicle_group_1"] = classify_series(df["vehicle_type_1"])
     df["vehicle_group_2"] = classify_series(df["vehicle_type_2"]).where(df["n_vehicles"] >= 2, "No second vehicle")
 
+    df = df.drop(columns=["crash_date", "crash_time", "on_street_name", "cross_street_name",
+                          "off_street_name"] + C.VEHICLE_FIELDS_RAW)
+    rep["rows_clean"] = len(df)
+    rep["share_with_coords"] = float(df["has_coords"].mean())
+    rep["share_with_intersection"] = float((df["on_street"].notna() & df["cross_street"].notna()).mean())
+    return df.reset_index(drop=True), rep
+
+
+def run(raw_dir: Path = C.DATA_RAW, out_dir: Path = C.DATA_PROCESSED) -> tuple[pd.DataFrame, dict]:
+    manifest = json.loads((raw_dir / "manifest.json").read_text())
+    df, rep = clean(read_raw(raw_dir / manifest["file"]))
+    rep["manifest"] = manifest
+    out_dir.mkdir(parents=True, exist_ok=True)
+    df.to_parquet(out_dir / "crashes.parquet", index=False)
+    (out_dir / "clean_report.json").write_text(json.dumps(rep, indent=2, default=str))
+    return df, rep
+
+
+if __name__ == "__main__":
+    _, r = run()
+    json.dump(r, sys.stdout, indent=2, default=str)
+    print()
