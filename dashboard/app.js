@@ -105,3 +105,16 @@ function columns(id, bars, { x0, x1, value, xFormat, tipText, curve, median }) {
     g.append("text").attr("class", "value").attr("x", x(median) + 5).attr("y", -3).text(`median ${fmt(median)}`);
   }
 }
+
+function dailyChart(id, rows) {
+  const v = rows.map(d => d.crashes);
+  const bins = d3.bin().thresholds(24)(v).filter(b => b.x1 > b.x0);
+  const step = bins[0].x1 - bins[0].x0;
+  const bw = 1.06 * d3.deviation(v) * v.length ** -0.2;  // Silverman's rule
+  const kde = t => d3.mean(v, d => Math.exp(-0.5 * ((t - d) / bw) ** 2)) / (bw * Math.sqrt(2 * Math.PI));
+  const curve = d3.ticks(bins[0].x0, bins.at(-1).x1, 80).map(t => [t, kde(t) * v.length * step]);
+  columns(id, bins.map(b => ({ x0: b.x0, x1: b.x1, days: b.length })), {
+    x0: "x0", x1: "x1", value: "days", curve, median: d3.median(v),
+    tipText: d => `${d.x0} to ${d.x1} crashes\n${d.days} days`,
+  });
+}
