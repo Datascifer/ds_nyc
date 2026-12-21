@@ -65,3 +65,14 @@ def make_crashes(n: int = 80_000, start: str = C.PERIOD_START, end: str = C.PERI
 
     v_names = np.array([v for v, _ in VEHICLES], dtype=object)
     v_w = np.array([x for _, x in VEHICLES], float)
+    v1 = rng.choice(v_names, n, p=v_w / v_w.sum())
+    v1[rng.random(n) < 0.017] = None
+    v2 = rng.choice(v_names, n, p=v_w / v_w.sum())
+    v2[rng.random(n) < 0.25] = None
+
+    logit = -0.55 + 0.25 * np.isin(hour, [0, 1, 2, 3, 4, 22, 23]) + np.array([RISK.get(v, 0) for v in v1]) \
+        + 0.12 * (boro == "BRONX") - 0.15 * (boro == "STATEN ISLAND") + 0.05 * np.isin(date.month, [6, 7, 8])
+    injured = np.where(rng.random(n) < 1 / (1 + np.exp(-logit)), rng.choice([1, 1, 1, 2, 2, 3, 4], n), 0)
+    killed = ((injured > 0) & (rng.random(n) < 0.006)).astype(int)
+    ped = np.where(injured > 0, rng.binomial(injured, 0.25), 0)
+    cyc = np.where(np.isin(v1, ["Bike", "E-Bike"]), np.minimum(injured, 1), 0)
