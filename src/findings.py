@@ -56,7 +56,7 @@ def draft() -> str:
         f"These are shares of reported crashes, not risk per trip or per mile: a busy street or a common vehicle "
         f"will have more crashes simply because it is busy or common."
     )
-    return "\n".join(["# Findings draft (edit before use)", "", "## Three findings", "",
+    return "\n".join(["# Findings", "", "## Three findings", "",
                       f"- **Where.** {where}", f"- **When.** {when}", f"- **What.** {what}", "",
                       "## One paragraph for a non-technical reader", "", para, "",
                       "Ranges used for the 'changes most with' sentence (points per 1,000): "
@@ -69,5 +69,5 @@ def _article(word: str) -> str:
 
 def write() -> str:
     text = draft()
-    (C.ROOT / "reports" / "findings_draft.md").write_text(text + "\n")
+    (C.ROOT / "reports" / "findings.md").write_text(text + "\n")
     return text

@@ -1,4 +1,4 @@
-# Findings draft (edit before use)
+# Findings
 
 ## Three findings
 
