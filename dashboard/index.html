@@ -16,3 +16,31 @@
 
   <section id="kpis" class="kpis" aria-label="Headline numbers"></section>
 
+  <main class="grid">
+    <figure class="card wide">
+      <figcaption>
+        <h2>Share of crashes with an injury, by hour</h2>
+        <p>Injury crashes per 1,000 crashes. Band = 95% interval.
+          <span class="key s1">Weekday</span><span class="key s2">Weekend</span></p>
+      </figcaption>
+      <svg id="hour"></svg>
+      <a href="../reports/tables/injury_share_by_hour.csv">csv</a>
+    </figure>
+
+    <figure class="card">
+      <figcaption><h2>Crashes per month</h2><p>All police-reported crashes.</p></figcaption>
+      <svg id="month"></svg>
+      <a href="../reports/tables/injury_share_by_month.csv">csv</a>
+    </figure>
+
+    <figure class="card">
+      <figcaption><h2>Distribution of daily crashes</h2><p>Days by number of crashes, with a smoothed density curve.</p></figcaption>
+      <svg id="daily"></svg>
+      <a href="../reports/tables/daily_crashes.csv">csv</a>
+    </figure>
+
+    <figure class="card">
+      <figcaption><h2>Injury share by borough</h2><p>Per 1,000 crashes, 95% interval. Dashed = citywide.</p></figcaption>
+      <svg id="borough"></svg>
+      <a href="../reports/tables/injury_share_by_borough.csv">csv</a>
+    </figure>
