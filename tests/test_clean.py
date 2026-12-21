@@ -52,3 +52,16 @@ def test_zero_coordinates_become_missing(raw):
 def test_duplicates_and_out_of_period_rows_are_dropped_and_counted(raw):
     r = pd.concat([raw.head(5), raw.head(2)])
     r.iloc[0, r.columns.get_loc("crash_date")] = "2019-05-01T00:00:00.000"
+    df, rep = clean(r)
+    assert rep["duplicate_collision_id"] == 2
+    assert rep["outside_period_or_no_date"] == 1
+    assert len(df) == 4
+
+
+def test_injury_and_severe_definitions(raw):
+    r = raw.head(4).copy()
+    r["number_of_persons_injured"] = ["0", "1", str(C.SEVERE_MIN_INJURED), "0"]
+    r["number_of_persons_killed"] = ["0", "0", "0", "1"]
+    df, _ = clean(r)
+    assert df["injury"].tolist() == [False, True, True, True]
+    assert df["severe"].tolist() == [False, False, True, True]
