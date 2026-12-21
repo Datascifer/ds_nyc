@@ -103,3 +103,13 @@ def clean(df: pd.DataFrame, start: str = C.PERIOD_START, end: str = C.PERIOD_END
     for raw, new in (("on_street_name", "on_street"), ("cross_street_name", "cross_street"),
                      ("off_street_name", "off_street")):
         df[new] = df[raw].map(normalise_street)
+    df["borough_filled"], rep["borough_fill"] = fill_borough(df)
+
+    for c in C.FACTOR_FIELDS:
+        df[c] = _clean_text(df[c])
+    for raw, new in zip(C.VEHICLE_FIELDS_RAW, C.VEHICLE_FIELDS):
+        df[new] = _clean_text(df[raw])
+    df["n_vehicles"] = df[C.VEHICLE_FIELDS].notna().sum(axis=1).astype(int)
+    df["vehicle_group_1"] = classify_series(df["vehicle_type_1"])
+    df["vehicle_group_2"] = classify_series(df["vehicle_type_2"]).where(df["n_vehicles"] >= 2, "No second vehicle")
+
