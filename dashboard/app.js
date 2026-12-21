@@ -118,3 +118,15 @@ function dailyChart(id, rows) {
     tipText: d => `${d.x0} to ${d.x1} crashes\n${d.days} days`,
   });
 }
+
+function kpis(years, boroughs) {
+  const crashes = d3.sum(years, d => d.crashes);
+  const items = [
+    [fmt(crashes), "crashes reported"],
+    [fmt(1000 * d3.sum(boroughs, d => d.injury_crashes) / crashes), "injury crashes per 1,000"],
+    [fmt(d3.sum(years, d => d.severe_crashes)), "severe crashes (a death or 3+ injured)"],
+    [fmt(d3.sum(years, d => d.persons_killed)), "people killed"],
+  ];
+  d3.select("#kpis").selectAll("div").data(items).join("div").attr("class", "kpi")
+    .html(d => `<b>${d[0]}</b><span>${d[1]}</span>`);
+}
