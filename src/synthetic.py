@@ -24,3 +24,34 @@ RISK = {"Bike": 2.2, "E-Bike": 2.3, "Moped": 1.9, "Motorcycle": 2.4, "E-Scooter"
 CENTRES = {"BROOKLYN": (40.655, -73.945), "QUEENS": (40.715, -73.83), "BRONX": (40.84, -73.885),
            "MANHATTAN": (40.775, -73.97), "STATEN ISLAND": (40.59, -74.13)}
 BORO_W = {"BROOKLYN": .33, "QUEENS": .28, "BRONX": .17, "MANHATTAN": .16, "STATEN ISLAND": .06}
+
+
+def _street_variants(kind: str, n: int, rng) -> str:
+    if kind == "ave":
+        return rng.choice([f"{n} AVENUE", f"{n} AVE", f"{n}TH AVENUE" if n > 3 else f"{n} AVENUE"])
+    return rng.choice([f"EAST {n} STREET", f"E {n} ST", f"EAST {n}TH STREET" if n > 3 else f"EAST {n} STREET"])
+
+
+def make_crashes(n: int = 80_000, start: str = C.PERIOD_START, end: str = C.PERIOD_END,
+                 seed: int = C.SEED) -> pd.DataFrame:
+    rng = np.random.default_rng(seed)
+    days = pd.date_range(start, end, freq="D")
+    w = (1 + 0.12 * np.sin(2 * np.pi * (days.dayofyear.to_numpy() - 100) / 365)) * np.where(days.dayofweek >= 5, 0.85, 1.05)
+    w = np.asarray(w) * np.where(days.year == 2025, 0.94, 1.0)
+    date = days[rng.choice(len(days), n, p=w / w.sum())]
+    hour_w = np.array([3, 2, 1.6, 1.4, 1.5, 2, 3.5, 5, 6, 5.5, 5.5, 6, 6.3, 6.5, 7.5, 8, 8.5, 8.3, 7, 6, 5, 4.5, 4, 3.5])
+    hour = rng.choice(24, n, p=hour_w / hour_w.sum())
+    minute = rng.integers(0, 60, n)
+
+    boros = np.array(list(BORO_W))
+    boro = rng.choice(boros, n, p=list(BORO_W.values()))
+    ai = np.minimum(rng.zipf(1.6, n) - 1, 11)
+    si = rng.integers(0, 60, n)
+    hot = rng.random(n) < 0.25
+    si[hot] = rng.choice([7, 23, 41], hot.sum())
+    lat = np.array([CENTRES[b][0] for b in boro]) + (si - 30) * 0.00072
+    lon = np.array([CENTRES[b][1] for b in boro]) + (ai - 6) * 0.0029
+    lat += rng.normal(0, 0.00012, n)
+    lon += rng.normal(0, 0.00015, n)
+    on = np.array([_street_variants("ave", a + 1, rng) for a in ai], dtype=object)
+    cross = np.array([_street_variants("st", s + 1, rng) for s in si], dtype=object)
