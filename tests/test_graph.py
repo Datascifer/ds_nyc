@@ -29,3 +29,17 @@ def test_intersection_is_one_edge_whichever_street_is_listed_first():
 def test_same_name_in_two_boroughs_is_two_streets():
     G = build_graph(_rows([("BROADWAY", "A ST", "MANHATTAN", True), ("BROADWAY", "A ST", "QUEENS", True)]))
     assert "BROADWAY | MANHATTAN" in G and "BROADWAY | QUEENS" in G
+
+
+def test_rows_without_cross_street_or_borough_are_skipped():
+    G = build_graph(_rows([("A ST", None, "BRONX", True), ("A ST", "B ST", None, True), ("A ST", "A ST", "BRONX", True)]))
+    assert G.number_of_edges() == 0
+
+
+def test_weighted_degree_counts_injury_crashes():
+    G = build_graph(_rows([("A ST", "B AVE", "BRONX", True), ("A ST", "C AVE", "BRONX", True),
+                           ("A ST", "C AVE", "BRONX", False)]))
+    c = centrality(G, k=3).set_index("node")
+    assert c.loc["A ST | BRONX", "injury_crashes_at_intersections"] == 2
+    assert c.loc["A ST | BRONX", "intersections"] == 2
+    assert c.loc["A ST | BRONX", "betweenness"] > c.loc["B AVE | BRONX", "betweenness"]
