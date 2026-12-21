@@ -36,3 +36,22 @@ svg text.value { fill: var(--text); font-variant-numeric: tabular-nums; }
 .gridline { stroke: var(--grid); }
 .ref { stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 6 4; }
 .s1 { fill: var(--blue); stroke: var(--blue); }
+.s2 { fill: var(--orange); stroke: var(--orange); }
+.line { fill: none; stroke-width: 2; stroke-linejoin: round; }
+.band { stroke: none; opacity: .14; }
+.whisker { stroke: var(--text); stroke-width: 1.5; }
+.hover { fill: transparent; stroke: none; }
+.hover:hover { fill: var(--text); opacity: .06; }
+
+.key { margin-left: 10px; color: var(--text); stroke: none; background: none; fill: none; }
+.key::before {
+  content: ""; display: inline-block; width: 10px; height: 10px;
+  margin-right: 5px; border-radius: 2px; background: var(--blue);
+}
+.key.s2::before { background: var(--orange); }
+
+#tip {
+  position: fixed; pointer-events: none; opacity: 0; padding: 6px 9px; border-radius: 6px;
+  background: var(--text); color: var(--card); font-size: 12px; white-space: pre; z-index: 9;
+}
+footer { margin: 24px 0 8px; color: var(--muted); font-size: 12px; }
