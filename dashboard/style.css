@@ -27,3 +27,12 @@ a { color: var(--blue); }
 .kpi span { color: var(--muted); font-size: 13px; }
 .wide { grid-column: 1 / -1; }
 .card { position: relative; }
+.card > a { position: absolute; top: 14px; right: 16px; font-size: 12px; }
+
+svg { display: block; width: 100%; height: auto; margin-top: 10px; overflow: visible; }
+svg text { fill: var(--muted); font-size: 11px; }
+svg text.value { fill: var(--text); font-variant-numeric: tabular-nums; }
+.axis path, .axis line { stroke: var(--grid); }
+.gridline { stroke: var(--grid); }
+.ref { stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 6 4; }
+.s1 { fill: var(--blue); stroke: var(--blue); }
