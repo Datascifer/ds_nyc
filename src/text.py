@@ -31,3 +31,30 @@ ALIASES = {
     "scooter": "Moped / motor scooter",
     "unk": NOT_RECORDED, "unknown": NOT_RECORDED, "unkn": NOT_RECORDED, "na": NOT_RECORDED,
 }
+
+RULES: list[tuple[str, tuple[str, ...]]] = [
+    ("E-bike", ("ebike",)),
+    ("E-scooter", ("escooter", "standing")),
+    ("Emergency vehicle", ("ambulance", "ambu", "amb", "ems", "fdny", "firetruck", "fire", "police", "nypd")),
+    ("Bus", ("bus", "omnibus")),
+    ("Taxi / limo", ("taxi", "cab", "limo", "limousine", "livery")),
+    ("Heavy work vehicle", ("garbage", "refuse", "sanitation", "dump", "concrete", "mixer", "tow",
+                            "wrecker", "plow", "sweep", "sweeper", "boom", "forklift", "armored",
+                            "pallet", "crane", "backhoe", "bulldozer")),
+    ("Tractor-trailer", ("tractor", "trailer", "tanker", "semi", "multi", "wheeled")),
+    ("Pick-up truck", ("pickup", "pick")),
+    ("Motorcycle", ("motorcycle", "motorbike", "dirt", "minibike", "minicycle")),
+    ("Moped / motor scooter", ("moped", "motorscooter", "scooter", "vespa")),
+    ("Bicycle", ("bike", "bicycle", "pedicab", "cycle")),
+    ("Van", ("van", "minivan", "camper")),
+    ("Truck (box, flat bed, other)", ("truck", "box", "flat", "bed", "chassis", "stake", "beverage",
+                                      "carry", "refrigerated", "body", "usps", "ups", "fedex",
+                                      "delivery", "lunch", "f550", "f350", "commercial")),
+    ("SUV / station wagon", ("suv", "sport", "utility", "wagon", "station")),
+    ("Sedan / car", ("sedan", "car", "coupe", "hatchback", "convertible", "door", "passenger")),
+]
+
+_JOIN = [(re.compile(r"\be[\s\-]*bike"), "ebike"), (re.compile(r"\be[\s\-]*scoo\w*"), "escooter"),
+         (re.compile(r"\bmotor\s+scoo\w*"), "motorscooter"), (re.compile(r"\bfire\s*tr\w*"), "firetruck"),
+         (re.compile(r"\bpick[\s\-]*up\b"), "pickup"), (re.compile(r"\bmotor\s*cycle"), "motorcycle"),
+         (re.compile(r"\bsport\s+utility"), "suv")]
