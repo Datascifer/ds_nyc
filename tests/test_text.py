@@ -24,3 +24,13 @@ CASES = [
     ("Van", "Van"), ("Refrigerated Van", "Van"),
     ("GOLF CART", OTHER), ("UNK", NOT_RECORDED), (None, NOT_RECORDED), ("", NOT_RECORDED), ("   ", NOT_RECORDED),
 ]
+
+
+@pytest.mark.parametrize("raw,expected", CASES)
+def test_known_spellings(raw, expected):
+    assert classify(raw) == expected
+
+
+def test_outputs_are_always_from_the_short_list():
+    for raw, _ in CASES:
+        assert classify(raw) in TYPES
