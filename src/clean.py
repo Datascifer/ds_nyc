@@ -55,3 +55,28 @@ def clean(df: pd.DataFrame, start: str = C.PERIOD_START, end: str = C.PERIOD_END
     dup = df["collision_id"].duplicated()
     rep["duplicate_collision_id"] = int(dup.sum())
     df = df[~dup]
+
+    date = pd.to_datetime(df["crash_date"], errors="coerce", format="mixed")
+    tm = pd.to_datetime(df["crash_time"].str.strip(), errors="coerce", format="%H:%M")
+    rep["unparsed_date"] = int(date.isna().sum())
+    rep["unparsed_time"] = int(tm.isna().sum())
+    df["crash_ts"] = date.dt.normalize() + pd.to_timedelta(tm.dt.hour.fillna(0), unit="h") \
+        + pd.to_timedelta(tm.dt.minute.fillna(0), unit="m")
+    df["date"] = date.dt.normalize()
+    keep = df["date"].between(pd.Timestamp(start), pd.Timestamp(end))
+    rep["outside_period_or_no_date"] = int((~keep).sum())
+    df = df[keep].copy()
+    df["hour"] = tm.loc[df.index].dt.hour.astype("Int64")
+    df["year"] = df["date"].dt.year.astype(int)
+    df["month"] = df["date"].dt.month.astype(int)
+    df["weekday"] = df["date"].dt.dayofweek.astype(int)  # 0 = Monday
+    df["is_weekend"] = df["weekday"] >= 5
+
+    neg = 0
+    for c in C.COUNT_FIELDS:
+        v = pd.to_numeric(df[c], errors="coerce")
+        neg += int((v < 0).sum())
+        df[c] = v.mask(v < 0).astype("Int64")
+    rep["negative_counts_blanked"] = neg
+    df["persons_injured"] = df["number_of_persons_injured"].fillna(0).astype(int)
+    df["persons_killed"] = df["number_of_persons_killed"].fillna(0).astype(int)
