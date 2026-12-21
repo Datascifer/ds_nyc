@@ -64,3 +64,40 @@ def download(start: str, end: str, out_dir: Path = C.DATA_RAW) -> Path:
     print(f"{n_expected:,} rows expected for {start} to {end}")
     offset, n_rows = 0, 0
     tmp = out.with_suffix(".part")
+    with open(tmp, "w", encoding="utf-8", newline="") as f:
+        while True:
+            params = {"$select": ",".join(C.API_FIELDS), "$where": _where(start, end),
+                      "$order": "collision_id", "$limit": PAGE, "$offset": offset}
+            text = _get(s, params).text
+            header, _, body = text.partition("\n")
+            n_page = sum(1 for _ in csv.reader(io.StringIO(body)))  # records, not lines
+            if offset == 0:
+                f.write(header + "\n")
+            f.write(body if body.endswith("\n") or not body else body + "\n")
+            n_rows += n_page
+            print(f"  {n_rows:,} / {n_expected:,}")
+            if n_page < PAGE:
+                break
+            offset += PAGE
+    with open(tmp, encoding="utf-8", newline="") as f:
+        n_records = sum(1 for _ in csv.reader(f)) - 1
+    if n_records != n_expected:
+        raise RuntimeError(f"downloaded {n_records:,} records but the API reported {n_expected:,}; "
+                           "the dataset may have been updated mid-download, so run again")
+    tmp.replace(out)
+    write_manifest(out, start, end, n_records, synthetic=False)
+    return out
+
+
+def write_manifest(path: Path, start: str, end: str, rows: int, synthetic: bool) -> dict:
+    m = {
+        "dataset": f"{C.DATASET_NAME} ({C.DATASET_ID})",
+        "url": C.API_URL,
+        "where": _where(start, end),
+        "file": path.name,
+        "pulled_at_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "rows": rows,
+        "bytes": path.stat().st_size,
+        "sha256": sha256(path),
+        "synthetic": synthetic,
+    }
