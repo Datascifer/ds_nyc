@@ -91,3 +91,15 @@ def clean(df: pd.DataFrame, start: str = C.PERIOD_START, end: str = C.PERIOD_END
     df["borough"] = _clean_text(df["borough"]).str.upper()
     bad_boro = df["borough"].notna() & ~df["borough"].isin(C.BOROUGHS)
     rep["unknown_borough_values_blanked"] = int(bad_boro.sum())
+    df.loc[bad_boro, "borough"] = pd.NA
+    for c in ("latitude", "longitude"):
+        df[c] = pd.to_numeric(df[c], errors="coerce")
+    ok = valid_coords(df["latitude"], df["longitude"])
+    rep["coords_missing"] = int((df["latitude"].isna() | df["longitude"].isna()).sum())
+    rep["coords_zero_or_outside_nyc"] = int((~ok).sum()) - rep["coords_missing"]
+    df.loc[~ok, ["latitude", "longitude"]] = np.nan
+    df["has_coords"] = ok
+    df["zip_code"] = _clean_text(df["zip_code"])
+    for raw, new in (("on_street_name", "on_street"), ("cross_street_name", "cross_street"),
+                     ("off_street_name", "off_street")):
+        df[new] = df[raw].map(normalise_street)
