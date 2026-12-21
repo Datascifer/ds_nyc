@@ -58,3 +58,31 @@ _JOIN = [(re.compile(r"\be[\s\-]*bike"), "ebike"), (re.compile(r"\be[\s\-]*scoo\
          (re.compile(r"\bmotor\s+scoo\w*"), "motorscooter"), (re.compile(r"\bfire\s*tr\w*"), "firetruck"),
          (re.compile(r"\bpick[\s\-]*up\b"), "pickup"), (re.compile(r"\bmotor\s*cycle"), "motorcycle"),
          (re.compile(r"\bsport\s+utility"), "suv")]
+
+
+def normalise(raw) -> str:
+    if raw is None or (isinstance(raw, float) and np.isnan(raw)) or pd.isna(raw):
+        return ""
+    s = str(raw).lower().strip()
+    for pat, rep in _JOIN:
+        s = pat.sub(rep, s)
+    return " ".join(TOKENIZER.tokenize(s))
+
+
+EXACT_ONLY = {"ebike", "escooter", "amb", "ems", "cab", "bus", "van", "car", "box", "bed", "body",
+              "semi", "multi", "fdny", "ups", "suv"}
+
+
+def _token_matches(tok: str, kw: str) -> bool:
+    if tok == kw:
+        return True
+    if kw in EXACT_ONLY:
+        return False
+    if len(tok) >= 4 and kw.startswith(tok):          # truncated at 10 characters
+        return True
+    if len(tok) >= 5 and len(kw) >= 5:                 # misspelling
+        limit = 1 if len(kw) < 8 else 2
+        return abs(len(tok) - len(kw)) <= limit and edit_distance(tok, kw) <= limit
+    return False
+
+
