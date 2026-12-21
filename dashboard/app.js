@@ -55,3 +55,32 @@ function hbar(id, rows, { label, value, lo, hi, ref, unit = "" }) {
       + (lo ? ` (${fmt(d[lo])} to ${fmt(d[hi])})` : "") + `\n${fmt(d.crashes)} crashes`))
     .on("mouseleave", hideTip);
 }
+
+// injury share by hour: one line and interval band per day type
+function hourChart(id, rows) {
+  const m = { top: 10, right: 16, bottom: 24, left: 40 }, w = 1080, h = 300;
+  const g = frame(id, w, h, m);
+  const iw = w - m.left - m.right, ih = h - m.top - m.bottom;
+  const x = d3.scaleLinear([0, 23], [0, iw]);
+  const y = d3.scaleLinear(d3.extent(rows.flatMap(d => [d.per_1000_lo, d.per_1000_hi])), [ih, 0]).nice();
+  const series = d3.groups(rows, d => d.day_type);
+
+  g.append("g").attr("transform", `translate(0,${ih})`)
+    .call(axis, x, "bottom", { ticks: 8, format: d => `${String(d).padStart(2, "0")}:00` });
+  g.append("g").call(axis, y, "left", { size: -iw }).selectAll("line").attr("class", "gridline");
+  const band = d3.area().x(d => x(d.hour)).y0(d => y(d.per_1000_lo)).y1(d => y(d.per_1000_hi));
+  const line = d3.line().x(d => x(d.hour)).y(d => y(d.per_1000));
+  series.forEach(([, pts], i) => {
+    g.append("path").attr("class", `band s${i + 1}`).attr("d", band(pts));
+    g.append("path").attr("class", `line s${i + 1}`).attr("d", line(pts));
+  });
+  g.selectAll(".hover").data(d3.range(24)).join("rect").attr("class", "hover")
+    .attr("x", d => x(d) - iw / 46).attr("width", iw / 23).attr("height", ih)
+    .on("mousemove", (e, hr) => showTip(e, `${String(hr).padStart(2, "0")}:00\n` + series.map(([name, pts]) => {
+      const p = pts.find(d => d.hour === hr);
+      return p ? `${name}: ${fmt(p.per_1000)} (${fmt(p.per_1000_lo)} to ${fmt(p.per_1000_hi)})` : "";
+    }).join("\n")))
+    .on("mouseleave", hideTip);
+}
+
+// vertical bars; pass a density function to overlay a curve
