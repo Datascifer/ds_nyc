@@ -84,3 +84,24 @@ function hourChart(id, rows) {
 }
 
 // vertical bars; pass a density function to overlay a curve
+function columns(id, bars, { x0, x1, value, xFormat, tipText, curve, median }) {
+  const m = { top: 14, right: 12, bottom: 24, left: 44 }, w = 520, h = 260;
+  const g = frame(id, w, h, m);
+  const iw = w - m.left - m.right, ih = h - m.top - m.bottom;
+  const x = (bars[0][x0] instanceof Date ? d3.scaleTime : d3.scaleLinear)([bars[0][x0], bars.at(-1)[x1]], [0, iw]);
+  const y = d3.scaleLinear([0, d3.max(bars, d => d[value])], [ih, 0]).nice();
+
+  g.append("g").attr("transform", `translate(0,${ih})`).call(axis, x, "bottom", { ticks: 6, format: xFormat });
+  g.append("g").call(axis, y, "left", { ticks: 4, size: -iw, format: d3.format("~s") })
+    .selectAll("line").attr("class", "gridline");
+  g.selectAll(".bar").data(bars).join("rect").attr("class", "s1")
+    .attr("x", d => x(d[x0]) + 1).attr("width", d => Math.max(1, x(d[x1]) - x(d[x0]) - 2))
+    .attr("y", d => y(d[value])).attr("height", d => ih - y(d[value]))
+    .on("mousemove", (e, d) => showTip(e, tipText(d))).on("mouseleave", hideTip);
+  if (curve) g.append("path").attr("class", "line s2")
+    .attr("d", d3.line().curve(d3.curveBasis).x(d => x(d[0])).y(d => y(d[1]))(curve));
+  if (median) {
+    g.append("line").attr("class", "ref").attr("x1", x(median)).attr("x2", x(median)).attr("y2", ih);
+    g.append("text").attr("class", "value").attr("x", x(median) + 5).attr("y", -3).text(`median ${fmt(median)}`);
+  }
+}
