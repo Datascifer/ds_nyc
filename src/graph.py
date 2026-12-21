@@ -43,3 +43,13 @@ def build_graph(df: pd.DataFrame) -> nx.Graph:
     G.add_edges_from((r.u, r.v, {"crashes": r.crashes, "injury_crashes": r.injury_crashes})
                      for r in e.itertuples(index=False))
     return G
+
+
+def centrality(G: nx.Graph, k: int = C.BETWEENNESS_SAMPLES, seed: int = C.SEED) -> pd.DataFrame:
+    """Weighted degree and sampled betweenness on the largest component."""
+    wdeg = dict(G.degree(weight="injury_crashes"))
+    giant = G.subgraph(max(nx.connected_components(G), key=len)) if len(G) else G
+    k = min(k, len(giant))
+    btw = nx.betweenness_centrality(giant, k=k, seed=seed, normalized=True) if k else {}
+    out = pd.DataFrame({"node": list(G.nodes())})
+    out["street"] = out["node"].str.split(" | ", regex=False).str[0]
