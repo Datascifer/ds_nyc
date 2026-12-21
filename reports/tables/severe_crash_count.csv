@@ -1,0 +1,5 @@
+# provenance: {"dataset": "Motor Vehicle Collisions - Crashes (h9gi-nx95)", "pulled_at_utc": "2026-12-21T09:23:45Z", "rows_raw": 273484, "sha256": "16ce870a88f90cf319ee6b7c946e3ccdc74ec305c5aa1ebac205bdd9c6508f79", "synthetic": false, "period": "2023-01-01 to 2025-12-31", "seed": 20231101, "python": "3.13.18", "packages": {"pandas": "3.0.5", "numpy": "2.5.3", "duckdb": "2.0.1", "matplotlib": "3.11.2", "nltk": "3.10.4", "geopy": "2.5.0", "networkx": "3.7", "scikit-learn": "1.9.1", "statsmodels": "0.15.0"}}
+year,crashes,fatal_crashes,severe_crashes,persons_killed
+2023,96608,269.0,3251.0,280.0
+2024,91317,252.0,3339.0,268.0
+2025,85559,217.0,2919.0,230.0

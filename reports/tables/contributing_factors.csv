@@ -1,0 +1,17 @@
+# provenance: {"dataset": "Motor Vehicle Collisions - Crashes (h9gi-nx95)", "pulled_at_utc": "2026-12-21T09:23:45Z", "rows_raw": 273484, "sha256": "16ce870a88f90cf319ee6b7c946e3ccdc74ec305c5aa1ebac205bdd9c6508f79", "synthetic": false, "period": "2023-01-01 to 2025-12-31", "seed": 20231101, "python": "3.13.18", "packages": {"pandas": "3.0.5", "numpy": "2.5.3", "duckdb": "2.0.1", "matplotlib": "3.11.2", "nltk": "3.10.4", "geopy": "2.5.0", "networkx": "3.7", "scikit-learn": "1.9.1", "statsmodels": "0.15.0"}}
+factor,crashes,pct_of_crashes
+Driver Inattention/Distraction,59330,21.7
+Unspecified,51589,18.9
+Does Not Apply,37723,13.8
+Failure to Yield Right-of-Way,17302,6.3
+Following Too Closely,13859,5.1
+Passing or Lane Usage Improper,9836,3.6
+Unsafe Speed,8994,3.3
+Other Vehicular,8751,3.2
+Passing Too Closely,7698,2.8
+Backing Unsafely,7140,2.6
+Traffic Control Disregarded,6692,2.4
+Turning Improperly,5591,2.0
+Driver Inexperience,5404,2.0
+Alcohol Involvement,4750,1.7
+Unsafe Lane Changing,4676,1.7
