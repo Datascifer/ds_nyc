@@ -155,3 +155,16 @@ def accuracy(labels: pd.DataFrame) -> dict:
     lab["correct"] = lab["predicted"] == lab["hand_label"]
     k, n = int(lab["correct"].sum()), len(lab)
     z = 1.96
+    p = k / n
+    den = 1 + z**2 / n
+    half = z * np.sqrt(p * (1 - p) / n + z**2 / (4 * n**2)) / den
+    centre = (p + z**2 / (2 * n)) / den
+    return {
+        "n_labelled": n,
+        "spelling_accuracy": p,
+        "spelling_accuracy_95ci": (centre - half, centre + half),
+        "row_weighted_accuracy": float((lab["correct"] * lab["rows"]).sum() / lab["rows"].sum()),
+        "by_stratum": lab.groupby("stratum")["correct"].mean().to_dict(),
+        "errors": lab.loc[~lab["correct"], ["raw", "rows", "hand_label", "predicted"]]
+                     .sort_values("rows", ascending=False).to_dict("records"),
+    }
