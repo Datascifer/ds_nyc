@@ -31,3 +31,12 @@ def fit_count_model(d: pd.DataFrame):
     pois = smf.glm(f, data=train, family=sm.families.Poisson()).fit()
     dispersion = float(pois.pearson_chi2 / pois.df_resid)
     model, family = pois, "Poisson"
+    if dispersion > 1.5:
+        mu = pois.fittedvalues
+        alpha = float(max(1e-6, (((train["crashes"] - mu) ** 2 - mu) / mu**2).mean()))
+        model = smf.glm(f, data=train, family=sm.families.NegativeBinomial(alpha=alpha)).fit()
+        family = f"Negative binomial (alpha {alpha:.4f})"
+    test["predicted"] = model.predict(test)
+    last = train[train["year"] == max(cfg.TRAIN_YEARS)]
+    base = last.groupby(["weekday", "month"])["crashes"].mean().rename("baseline")
+    test = test.join(base, on=["weekday", "month"])
