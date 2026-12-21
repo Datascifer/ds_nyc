@@ -122,3 +122,36 @@ def spelling_groups(raws: pd.Series, max_distance: int = 2) -> pd.DataFrame:
         for j in range(i + 1, len(vals)):
             if abs(len(vals[i]) - len(vals[j])) <= max_distance and edit_distance(vals[i], vals[j]) <= max_distance:
                 parent[find(i)] = find(j)
+    groups = pd.DataFrame({"spelling": vals, "group": [find(i) for i in range(len(vals))]})
+    groups["group_size"] = groups.groupby("group")["spelling"].transform("size")
+    return groups.sort_values(["group_size", "group", "spelling"], ascending=[False, True, True])
+
+
+def make_label_sample(raw: pd.Series, n: int = 200, seed: int = 0) -> pd.DataFrame:
+    """Half the most common spellings, half random from the rest; no model guess shown."""
+    counts = raw.fillna("").astype(str).str.strip().replace("", "(blank)").value_counts()
+    top = counts.head(n // 2)
+    rest = counts.iloc[n // 2:]
+    rng = np.random.default_rng(seed)
+    pick = rest.iloc[rng.choice(len(rest), size=min(n - len(top), len(rest)), replace=False)] if len(rest) else rest
+    out = pd.concat([top.rename("rows").to_frame().assign(stratum="top"),
+                     pick.rename("rows").to_frame().assign(stratum="random")])
+    out.index.name = "raw"
+    out = out.reset_index()
+    out["hand_label"] = ""
+    out["note"] = ""
+    return out.sample(frac=1, random_state=seed).reset_index(drop=True)  # shuffle: no frequency cue
+
+
+def accuracy(labels: pd.DataFrame) -> dict:
+    """Spelling- and row-weighted accuracy against hand labels."""
+    lab = labels[labels["hand_label"].fillna("").str.strip() != ""].copy()
+    if lab.empty:
+        return {"n_labelled": 0}
+    bad = set(lab["hand_label"]) - set(TYPES)
+    if bad:
+        raise ValueError(f"hand_label values not in TYPES: {sorted(bad)}")
+    lab["predicted"] = lab["raw"].map(lambda r: classify(None if r == "(blank)" else r))
+    lab["correct"] = lab["predicted"] == lab["hand_label"]
+    k, n = int(lab["correct"].sum()), len(lab)
+    z = 1.96
