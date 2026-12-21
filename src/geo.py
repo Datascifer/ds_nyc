@@ -29,3 +29,28 @@ def fill_borough(df: pd.DataFrame, seed: int = C.SEED) -> tuple[pd.Series, dict]
     X = np.radians(known[["latitude", "longitude"]].to_numpy())
     y = known["borough"].to_numpy()
     rng = np.random.default_rng(seed)
+    test = rng.random(len(known)) < 0.10
+    knn = KNeighborsClassifier(n_neighbors=5, metric="haversine", algorithm="ball_tree")
+    knn.fit(X[~test], y[~test])
+    info["holdout_accuracy"] = float((knn.predict(X[test]) == y[test]).mean()) if test.any() else None
+    knn.fit(X, y)
+    if todo.any():
+        out.loc[todo] = knn.predict(np.radians(df.loc[todo, ["latitude", "longitude"]].to_numpy()))
+    info["filled_from_coordinates"] = int(todo.sum())
+    info["still_blank"] = int(out.isna().sum())
+    return out, info
+
+
+def find_clusters(pts: pd.DataFrame, eps_m: float = C.DBSCAN_EPS_M,
+                  min_samples: int = C.DBSCAN_MIN_SAMPLES) -> np.ndarray:
+    X = np.radians(pts[["latitude", "longitude"]].to_numpy())
+    return DBSCAN(eps=eps_m / EARTH_M, min_samples=min_samples, metric="haversine",
+                  algorithm="ball_tree").fit(X).labels_
+
+
+def _label(group: pd.DataFrame) -> str:
+    on = group["on_street"].dropna()
+    cross = group["cross_street"].dropna()
+    if on.empty:
+        return "(no street name)"
+    a = on.mode().iloc[0]
