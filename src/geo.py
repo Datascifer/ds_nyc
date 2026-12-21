@@ -61,3 +61,29 @@ def _label(group: pd.DataFrame) -> str:
 def check_clusters(pts: pd.DataFrame, labels: np.ndarray, eps_m: float = C.DBSCAN_EPS_M) -> pd.DataFrame:
     """One row per cluster with GeoPy distance checks."""
     rows = []
+    for lab in sorted(set(labels) - {-1}):
+        m = pts[labels == lab]
+        centre = (float(m["latitude"].mean()), float(m["longitude"].mean()))
+        d = np.array([geodesic(centre, (a, b)).meters for a, b in zip(m["latitude"], m["longitude"])])
+        rows.append({
+            "cluster": int(lab), "place": _label(m),
+            "borough": m["borough_filled"].mode().iloc[0] if m["borough_filled"].notna().any() else None,
+            "injury_crashes": len(m), "persons_injured": int(m["persons_injured"].sum()),
+            "lat": centre[0], "lon": centre[1],
+            "median_radius_m": float(np.median(d)), "p90_radius_m": float(np.percentile(d, 90)),
+        })
+    cl = pd.DataFrame(rows)
+    if cl.empty:
+        return cl
+    if len(cl) > 1:
+        tree = BallTree(np.radians(cl[["lat", "lon"]].to_numpy()), metric="haversine")
+        _, idx = tree.query(np.radians(cl[["lat", "lon"]].to_numpy()), k=2)
+        nn = idx[:, 1]
+        cl["nearest_cluster"] = cl["cluster"].to_numpy()[nn]
+        cl["nearest_cluster_m"] = [geodesic((r.lat, r.lon), (cl.lat.iloc[j], cl.lon.iloc[j])).meters
+                                   for r, j in zip(cl.itertuples(), nn)]
+    else:
+        cl["nearest_cluster"], cl["nearest_cluster_m"] = pd.NA, np.nan
+    cl["diffuse"] = cl["p90_radius_m"] > C.DIFFUSE_FACTOR * eps_m
+    cl["close_pair"] = cl["nearest_cluster_m"] < C.CLOSE_PAIR_FACTOR * eps_m
+    return cl.sort_values("injury_crashes", ascending=False).reset_index(drop=True)
