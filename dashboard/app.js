@@ -130,3 +130,32 @@ function kpis(years, boroughs) {
   d3.select("#kpis").selectAll("div").data(items).join("div").attr("class", "kpi")
     .html(d => `<b>${d[0]}</b><span>${d[1]}</span>`);
 }
+
+const title = s => s !== s.toUpperCase() ? s : s.toLowerCase().replace(/\b[a-z]/g, c => c.toUpperCase());
+
+async function main() {
+  const [hour, month, daily, borough, vehicle, corridor, factor, years] = await Promise.all(
+    ["injury_share_by_hour", "injury_share_by_month", "daily_crashes", "injury_share_by_borough",
+      "injury_share_by_vehicle", "corridors", "contributing_factors", "severe_crash_count"].map(load));
+  const city = 1000 * d3.sum(borough, d => d.injury_crashes) / d3.sum(borough, d => d.crashes);
+  const share = { value: "per_1000", lo: "per_1000_lo", hi: "per_1000_hi", ref: city };
+  const { pulled_at_utc, synthetic } = hour.meta;
+
+  d3.select("#meta").text(`Police-reported crashes, 2023 to 2025. Data pulled ${(pulled_at_utc || "").slice(0, 10)}`
+    + (synthetic ? ". SYNTHETIC TEST DATA" : "."));
+  kpis(years, borough);
+  hourChart("#hour", hour);
+  columns("#month", month.map(d => ({ ...d, end: d3.timeMonth.offset(d.month_start, 1) })), {
+    x0: "month_start", x1: "end", value: "crashes",
+    tipText: d => `${d3.timeFormat("%B %Y")(d.month_start)}\n${fmt(d.crashes)} crashes`,
+  });
+  dailyChart("#daily", daily);
+  borough.forEach(d => d.borough = title(d.borough));
+  hbar("#borough", d3.sort(borough, d => -d.per_1000), { label: "borough", ...share });
+  hbar("#vehicle", d3.sort(vehicle.filter(d => d.crashes >= 300), d => -d.per_1000), { label: "vehicle_group", ...share });
+  corridor.forEach(d => d.name = `${title(d.street)}, ${title(d.borough)}`);
+  hbar("#corridor", corridor.slice(0, 10), { label: "name", ...share });
+  hbar("#factor", factor.slice(0, 10), { label: "factor", value: "pct_of_crashes", unit: "%" });
+}
+
+main();
