@@ -45,3 +45,14 @@ def draft() -> str:
     spread = {"what vehicle was involved": veh["per_1000"].max() - veh["per_1000"].min(),
               "the time of day": hour["per_1000"].max() - hour["per_1000"].min(),
               "the borough": b["per_1000"].max() - b["per_1000"].min()}
+    order = sorted(spread, key=spread.get, reverse=True)
+    para = (
+        f"Between {C.PERIOD_START[:4]} and {C.PERIOD_END[:4]}, about {city[0]/10:.0f} in every 100 police-reported "
+        f"crashes in New York City hurt or killed someone. Of the three things this analysis looked at, the "
+        f"chance of an injury changes most with {order[0]}, then {order[1]}, and least with {order[2]}. "
+        f"For example, when {_article(v['vehicle_group'])} {v['vehicle_group'].lower()} was the first vehicle listed, "
+        f"{v['per_1000']/10:.0f} crashes in 100 involved an injury; at {int(h['hour']):02d}:00 on "
+        f"{h['day_type'].lower()}s, the hour with the highest share, it was {h['per_1000']/10:.0f} in 100. "
+        f"These are shares of reported crashes, not risk per trip or per mile: a busy street or a common vehicle "
+        f"will have more crashes simply because it is busy or common."
+    )
