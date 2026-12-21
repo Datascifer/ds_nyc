@@ -26,3 +26,29 @@ def test_types_and_ranges(cleaned):
     assert df["collision_id"].is_unique
     assert df["date"].between(pd.Timestamp(C.PERIOD_START), pd.Timestamp(C.PERIOD_END)).all()
     assert df["hour"].dropna().between(0, 23).all()
+    for c in C.COUNT_FIELDS:
+        assert (df[c].dropna() >= 0).all()
+    xy = df.dropna(subset=["latitude"])
+    assert xy["latitude"].between(C.LAT_MIN, C.LAT_MAX).all()
+    assert xy["longitude"].between(C.LON_MIN, C.LON_MAX).all()
+    assert set(df["borough"].dropna()) <= set(C.BOROUGHS)
+
+
+def test_every_removed_value_is_counted(cleaned, raw):
+    df, rep = cleaned
+    assert rep["rows_raw"] == len(raw)
+    dropped = rep["missing_collision_id"] + rep["duplicate_collision_id"] + rep["outside_period_or_no_date"]
+    assert rep["rows_clean"] == rep["rows_raw"] - dropped == len(df)
+    assert (~df["has_coords"]).sum() == rep["coords_missing"] + rep["coords_zero_or_outside_nyc"]
+
+
+def test_zero_coordinates_become_missing(raw):
+    r = raw.head(10).copy()
+    r["latitude"], r["longitude"] = "0", "0"
+    df, rep = clean(r)
+    assert df["latitude"].isna().all() and rep["coords_zero_or_outside_nyc"] == 10
+
+
+def test_duplicates_and_out_of_period_rows_are_dropped_and_counted(raw):
+    r = pd.concat([raw.head(5), raw.head(2)])
+    r.iloc[0, r.columns.get_loc("crash_date")] = "2019-05-01T00:00:00.000"
