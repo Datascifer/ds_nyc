@@ -19,3 +19,14 @@ def test_geodesic_sanity():
     assert geodesic((40.70, -73.95), (40.71, -73.95)).meters == pytest.approx(1110, rel=0.01)
 
 
+def test_planted_clusters_are_found_and_checked():
+    rng = np.random.default_rng(0)
+    pts = pd.concat([_blob(40.70, -73.95, 60, 8, rng), _blob(40.72, -73.95, 60, 8, rng, ("C ST", "D AVE")),
+                     _blob(40.71, -73.90, 5, 500, rng)], ignore_index=True)
+    labels = find_clusters(pts)
+    cl = check_clusters(pts, labels)
+    assert len(cl) == 2
+    assert (cl["p90_radius_m"] < 30).all() and not cl["diffuse"].any()
+    assert cl["nearest_cluster_m"].iloc[0] == pytest.approx(2220, rel=0.02)
+    assert set(cl["place"]) == {"A ST & B AVE", "C ST & D AVE"}
+
