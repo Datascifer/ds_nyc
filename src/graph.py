@@ -53,3 +53,14 @@ def centrality(G: nx.Graph, k: int = C.BETWEENNESS_SAMPLES, seed: int = C.SEED) 
     btw = nx.betweenness_centrality(giant, k=k, seed=seed, normalized=True) if k else {}
     out = pd.DataFrame({"node": list(G.nodes())})
     out["street"] = out["node"].str.split(" | ", regex=False).str[0]
+    out["borough"] = out["node"].str.split(" | ", regex=False).str[1]
+    out["intersections"] = out["node"].map(dict(G.degree()))
+    out["injury_crashes_at_intersections"] = out["node"].map(wdeg)
+    out["betweenness"] = out["node"].map(btw).fillna(0.0)
+    return out
+
+
+def graph_summary(G: nx.Graph) -> dict:
+    comps = sorted((len(c) for c in nx.connected_components(G)), reverse=True)
+    return {"streets": G.number_of_nodes(), "intersections_with_crashes": G.number_of_edges(),
+            "components": len(comps), "largest_component_share": comps[0] / max(1, G.number_of_nodes()) if comps else 0}
