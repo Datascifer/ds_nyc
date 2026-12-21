@@ -76,3 +76,18 @@ def save_table(df: pd.DataFrame, name: str):
     return path
 
 
+def dot_interval(ax, labels, est, lo, hi, ref=None, ref_label=None, ns=None):
+    """Horizontal dot-and-interval chart, sorted as given (bottom to top)."""
+    import numpy as np
+    y = np.arange(len(labels))
+    ax.hlines(y, lo, hi, color=BLUE, lw=2)
+    ax.plot(est, y, "o", color=BLUE, ms=7, mec="white", mew=1.5)
+    if ref is not None:
+        ax.axvline(ref, color=TEXT2, ls="--", lw=1)
+        if ref_label:
+            ax.text(ref, -0.55, f" {ref_label}", color=TEXT2, fontsize=8, va="bottom", ha="left")
+    tick = [f"{l}  (n={n:,})" for l, n in zip(labels, ns)] if ns is not None else list(labels)
+    ax.set_yticks(y, tick)
+    ax.grid(axis="y", visible=False)
+    ax.set_ylim(-0.6, len(labels) - 0.2)
+    return ax
