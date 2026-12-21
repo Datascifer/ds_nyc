@@ -55,3 +55,13 @@ def make_crashes(n: int = 80_000, start: str = C.PERIOD_START, end: str = C.PERI
     lon += rng.normal(0, 0.00015, n)
     on = np.array([_street_variants("ave", a + 1, rng) for a in ai], dtype=object)
     cross = np.array([_street_variants("st", s + 1, rng) for s in si], dtype=object)
+    off = np.full(n, None, dtype=object)
+    kind = rng.random(n)
+    cross[kind > 0.53] = None
+    midblock = kind > 0.80
+    off[midblock] = [f"{rng.integers(1, 999)} {o}" for o in on[midblock]]
+    on[midblock] = None
+    lat[midblock] += rng.normal(0, 0.0003, midblock.sum())
+
+    v_names = np.array([v for v, _ in VEHICLES], dtype=object)
+    v_w = np.array([x for _, x in VEHICLES], float)
