@@ -44,3 +44,13 @@ def _get(session, params: dict, retries: int = 5):
             wait = 2 ** attempt
             print(f"  retry {attempt + 1}/{retries - 1} in {wait}s ({e})", file=sys.stderr)
             time.sleep(wait)
+    raise RuntimeError("unreachable")
+
+
+def expected_rows(session, start: str, end: str) -> int:
+    r = _get(session, {"$select": "count(*) AS n", "$where": _where(start, end)})
+    return int(r.text.splitlines()[1].strip('"'))
+
+
+def download(start: str, end: str, out_dir: Path = C.DATA_RAW) -> Path:
+    import requests
