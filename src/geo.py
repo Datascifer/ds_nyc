@@ -54,3 +54,10 @@ def _label(group: pd.DataFrame) -> str:
     if on.empty:
         return "(no street name)"
     a = on.mode().iloc[0]
+    b = cross[cross != a].mode()
+    return f"{a} & {b.iloc[0]}" if len(b) else a
+
+
+def check_clusters(pts: pd.DataFrame, labels: np.ndarray, eps_m: float = C.DBSCAN_EPS_M) -> pd.DataFrame:
+    """One row per cluster with GeoPy distance checks."""
+    rows = []
