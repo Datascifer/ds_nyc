@@ -103,7 +103,7 @@ which is expected without speed, weather or traffic volume.
 - Nothing here is causal.
 - It does not measure risk per trip or per mile.
 - It covers police-reported crashes only.
-- Vehicle type accuracy against hand labels is not reported yet: `labels/vehicle_labels.csv` holds the 200-spelling sample to label.
+- Vehicle type mapping is not perfect. Against 200 labelled spellings (`labels/vehicle_labels.csv`) it gets 81.5% of spellings right (95% interval 75.5% to 86.3%), covering 99.8% of rows: 92% on the 100 most common spellings, 71% on 100 rare ones. The rules were not tuned to these labels.
 
 ## Run it
 
@@ -128,8 +128,8 @@ sql/         one file per metric
 notebooks/   01 to 06, in order
 tests/       pytest checks for cleaning, text mapping, queries, geo, graph and models
 dashboard/   index.html, style.css, app.js
-reports/     figures/, tables/, findings_draft.md
-labels/      vehicle type sample for hand labelling
+reports/     figures/, tables/, findings.md
+labels/      200 labelled vehicle type spellings
 data/        not committed; rebuilt by src.download
 ```
 
