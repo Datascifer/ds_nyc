@@ -101,3 +101,28 @@ def write_manifest(path: Path, start: str, end: str, rows: int, synthetic: bool)
         "sha256": sha256(path),
         "synthetic": synthetic,
     }
+    (path.parent / "manifest.json").write_text(json.dumps(m, indent=2))
+    print(json.dumps(m, indent=2))
+    return m
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--start", default=C.PERIOD_START)
+    ap.add_argument("--end", default=C.PERIOD_END)
+    ap.add_argument("--synthetic", action="store_true", help="write fake data with the real schema instead")
+    ap.add_argument("--rows", type=int, default=80_000, help="rows of synthetic data")
+    a = ap.parse_args(argv)
+    if a.synthetic:
+        from .synthetic import make_crashes
+        C.DATA_RAW.mkdir(parents=True, exist_ok=True)
+        out = C.DATA_RAW / f"crashes_{a.start}_{a.end}.csv"
+        df = make_crashes(a.rows, a.start, a.end)
+        df.to_csv(out, index=False)
+        write_manifest(out, a.start, a.end, len(df), synthetic=True)
+    else:
+        download(a.start, a.end)
+
+
+if __name__ == "__main__":
+    main()
