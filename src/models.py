@@ -103,3 +103,19 @@ def fit_classifier(d: pd.DataFrame, n_boot: int = 500, seed: int = cfg.SEED):
         "log_loss": float(log_loss(y, test["p_model"])),
         "log_loss_baseline": float(log_loss(y, test["p_baseline"])),
     }
+    err["brier_skill_vs_baseline"] = 1 - err["brier"] / err["brier_baseline"]
+    return clf, enc, test, err
+
+
+def calibration_table(y, p, bins: int = 10) -> pd.DataFrame:
+    q = pd.qcut(p, bins, labels=False, duplicates="drop")
+    return (pd.DataFrame({"y": y, "p": p, "bin": q}).groupby("bin")
+            .agg(predicted=("p", "mean"), observed=("y", "mean"), n=("y", "size")).reset_index())
+
+
+def where_it_fails(test: pd.DataFrame, by: str, min_n: int = cfg.MIN_CRASHES_GROUP) -> pd.DataFrame:
+    """Groups where predicted and observed injury share differ most (calibration gap)."""
+    g = (test.groupby(by).agg(n=("y", "size"), observed=("y", "mean"), predicted=("p_model", "mean"))
+         .query("n >= @min_n").reset_index())
+    g["gap_points"] = 100 * (g["predicted"] - g["observed"])
+    return g.reindex(g["gap_points"].abs().sort_values(ascending=False).index).reset_index(drop=True)
