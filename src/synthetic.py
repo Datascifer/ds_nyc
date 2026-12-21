@@ -76,3 +76,34 @@ def make_crashes(n: int = 80_000, start: str = C.PERIOD_START, end: str = C.PERI
     killed = ((injured > 0) & (rng.random(n) < 0.006)).astype(int)
     ped = np.where(injured > 0, rng.binomial(injured, 0.25), 0)
     cyc = np.where(np.isin(v1, ["Bike", "E-Bike"]), np.minimum(injured, 1), 0)
+    mot = np.maximum(injured - ped - cyc, 0)
+
+    f_names = np.array([f for f, _ in FACTORS], dtype=object)
+    f_w = np.array([x for _, x in FACTORS], float)
+
+    boro_out = boro.astype(object)
+    boro_out[rng.random(n) < 0.23] = None
+    lat_out, lon_out = lat.round(6).astype(object), lon.round(6).astype(object)
+    gone = rng.random(n) < 0.055
+    lat_out[gone], lon_out[gone] = None, None
+    zero = (~gone) & (rng.random(n) < 0.01)
+    lat_out[zero], lon_out[zero] = 0.0, 0.0
+
+    df = pd.DataFrame({
+        "collision_id": [f"{x:032x}" for x in rng.integers(0, 2**63, n, dtype=np.int64)],
+        "crash_date": pd.DatetimeIndex(date).strftime("%Y-%m-%dT00:00:00.000"),
+        "crash_time": [f"{h}:{m:02d}" for h, m in zip(hour, minute)],
+        "borough": boro_out, "zip_code": None, "latitude": lat_out, "longitude": lon_out,
+        "on_street_name": on, "cross_street_name": cross, "off_street_name": off,
+        "number_of_persons_injured": injured, "number_of_persons_killed": killed,
+        "number_of_pedestrians_injured": ped, "number_of_pedestrians_killed": 0,
+        "number_of_cyclist_injured": cyc, "number_of_cyclist_killed": 0,
+        "number_of_motorist_injured": mot, "number_of_motorist_killed": killed,
+        "contributing_factor_vehicle_1": rng.choice(f_names, n, p=f_w / f_w.sum()),
+        "contributing_factor_vehicle_2": np.where(v2 == None, None, "Unspecified"),  # noqa: E711
+        "contributing_factor_vehicle_3": None, "contributing_factor_vehicle_4": None,
+        "contributing_factor_vehicle_5": None,
+        "vehicle_type_code1": v1, "vehicle_type_code2": v2, "vehicle_type_code_3": None,
+        "vehicle_type_code_4": None, "vehicle_type_code_5": None,
+    })
+    return df[C.API_FIELDS]
