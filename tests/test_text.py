@@ -34,3 +34,34 @@ def test_known_spellings(raw, expected):
 def test_outputs_are_always_from_the_short_list():
     for raw, _ in CASES:
         assert classify(raw) in TYPES
+
+
+def test_normalise_joins_split_prefixes():
+    assert normalise("E - Bike") == "ebike"
+    assert normalise("Pick-up Truck") == "pickup truck"
+
+
+def test_label_sample_is_stratified_and_blind():
+    raw = pd.Series(["Sedan"] * 50 + ["Bike"] * 20 + [f"odd{i}" for i in range(400)])
+    s = make_label_sample(raw, n=200, seed=1)
+    assert len(s) == 200 and s["raw"].is_unique
+    assert set(s["stratum"]) == {"top", "random"} and (s["stratum"] == "top").sum() == 100
+    assert "predicted" not in s.columns  # the labeller must not see the model's guess
+    assert (s["hand_label"] == "").all()
+
+
+def test_accuracy_counts_rows_and_spellings():
+    lab = pd.DataFrame({"raw": ["Sedan", "Bike", "GOLF CART"], "rows": [90, 9, 1],
+                        "stratum": ["top", "top", "random"],
+                        "hand_label": ["Sedan / car", "Bicycle", "Heavy work vehicle"]})
+    a = accuracy(lab)
+    assert a["n_labelled"] == 3
+    assert a["spelling_accuracy"] == pytest.approx(2 / 3)
+    assert a["row_weighted_accuracy"] == pytest.approx(0.99)
+    assert a["errors"][0]["raw"] == "GOLF CART"
+
+
+def test_accuracy_rejects_labels_outside_the_list():
+    lab = pd.DataFrame({"raw": ["Sedan"], "rows": [1], "stratum": ["top"], "hand_label": ["Car"]})
+    with pytest.raises(ValueError):
+        accuracy(lab)
