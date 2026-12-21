@@ -109,3 +109,16 @@ def classify_series(s: pd.Series) -> pd.Series:
 
 def spelling_groups(raws: pd.Series, max_distance: int = 2) -> pd.DataFrame:
     """Group leftover spellings by edit distance (single-link) for review."""
+    vals = sorted({normalise(r) for r in raws if normalise(r)})
+    parent = list(range(len(vals)))
+
+    def find(i):
+        while parent[i] != i:
+            parent[i] = parent[parent[i]]
+            i = parent[i]
+        return i
+
+    for i in range(len(vals)):
+        for j in range(i + 1, len(vals)):
+            if abs(len(vals[i]) - len(vals[j])) <= max_distance and edit_distance(vals[i], vals[j]) <= max_distance:
+                parent[find(i)] = find(j)
