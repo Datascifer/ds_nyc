@@ -80,3 +80,14 @@ def clean(df: pd.DataFrame, start: str = C.PERIOD_START, end: str = C.PERIOD_END
     rep["negative_counts_blanked"] = neg
     df["persons_injured"] = df["number_of_persons_injured"].fillna(0).astype(int)
     df["persons_killed"] = df["number_of_persons_killed"].fillna(0).astype(int)
+    rep["missing_injured_or_killed_count"] = int((df["number_of_persons_injured"].isna()
+                                                  | df["number_of_persons_killed"].isna()).sum())
+    parts = df[["number_of_pedestrians_injured", "number_of_cyclist_injured",
+                "number_of_motorist_injured"]].fillna(0).sum(axis=1)
+    rep["injured_subtotals_disagree"] = int((parts != df["persons_injured"]).sum())
+    df["injury"] = (df["persons_injured"] + df["persons_killed"]) > 0
+    df["severe"] = (df["persons_killed"] > 0) | (df["persons_injured"] >= C.SEVERE_MIN_INJURED)
+
+    df["borough"] = _clean_text(df["borough"]).str.upper()
+    bad_boro = df["borough"].notna() & ~df["borough"].isin(C.BOROUGHS)
+    rep["unknown_borough_values_blanked"] = int(bad_boro.sum())
