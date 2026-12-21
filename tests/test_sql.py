@@ -59,3 +59,11 @@ def test_every_metric_uses_the_same_injury_definition():
 
 def test_sql_matches_the_cleaned_flag(cleaned):
     df, _ = cleaned
+    r = run_sql(connect(df=df), "injury_share_by_borough")
+    assert r["injury_crashes"].sum() == df["injury"].sum()
+    assert r["crashes"].sum() == len(df)
+
+
+def test_wilson_interval():
+    p, lo, hi = wilson(50, 100)
+    assert p == 0.5 and lo == pytest.approx(0.4038, abs=1e-3) and hi == pytest.approx(0.5962, abs=1e-3)
