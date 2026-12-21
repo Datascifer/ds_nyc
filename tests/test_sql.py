@@ -29,3 +29,33 @@ def test_injury_share_by_borough(con):
     assert r.loc["QUEENS", "injury_crashes"] == 0      # NULL injured count is not an injury
     assert r.loc["Not known", "crashes"] == 1           # blank borough is shown, not dropped
 
+
+def test_severe_threshold_is_a_parameter(con):
+    r = run_sql(con, "severe_crash_count", severe_min_injured=3)
+    assert int(r["severe_crashes"].iloc[0]) == 2 and int(r["fatal_crashes"].iloc[0]) == 1
+    r = run_sql(con, "severe_crash_count", severe_min_injured=4)
+    assert int(r["severe_crashes"].iloc[0]) == 1
+
+
+def test_corridor_counts_on_or_cross_once_and_applies_minimum(con):
+    r = run_sql(con, "corridor_injury_share", min_crashes=1).set_index(["street", "borough"])
+    assert r.loc[("1 AVE", "BRONX"), "crashes"] == 3     # on-street twice, cross-street once
+    assert r.loc[("E 2 ST", "BRONX"), "crashes"] == 2
+    r = run_sql(con, "corridor_injury_share", min_crashes=3)
+    assert list(zip(r["street"], r["borough"])) == [("1 AVE", "BRONX")]
+
+
+def test_small_vehicle_groups_fold_into_other(con):
+    r = run_sql(con, "injury_share_by_vehicle", min_crashes=2).set_index("vehicle_group")
+    assert "Bicycle" not in r.index and r.loc["Other / unclear", "crashes"] == 1
+
+
+def test_every_metric_uses_the_same_injury_definition():
+    rule = "COALESCE(number_of_persons_injured, 0)"
+    for name in ("injury_share_by_borough", "injury_share_by_hour", "injury_share_by_weekday",
+                 "injury_share_by_month", "corridor_injury_share", "injury_share_by_vehicle", "daily_crashes"):
+        assert rule in sql_text(name), name
+
+
+def test_sql_matches_the_cleaned_flag(cleaned):
+    df, _ = cleaned
