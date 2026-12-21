@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NYC collisions 2023-2025</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header>
+    <h1>NYC traffic collisions</h1>
+    <p id="meta">Police-reported crashes, 2023 to 2025</p>
+  </header>
+
+  <section id="kpis" class="kpis" aria-label="Headline numbers"></section>
+
+  <main class="grid">
+    <figure class="card wide">
+      <figcaption>
+        <h2>Share of crashes with an injury, by hour</h2>
+        <p>Injury crashes per 1,000 crashes. Band = 95% interval.
+          <span class="key s1">Weekday</span><span class="key s2">Weekend</span></p>
+      </figcaption>
+      <svg id="hour"></svg>
+      <a href="../reports/tables/injury_share_by_hour.csv">csv</a>
+    </figure>
+
+    <figure class="card">
+      <figcaption><h2>Crashes per month</h2><p>All police-reported crashes.</p></figcaption>
+      <svg id="month"></svg>
+      <a href="../reports/tables/injury_share_by_month.csv">csv</a>
+    </figure>
+
+    <figure class="card">
+      <figcaption><h2>Distribution of daily crashes</h2><p>Days by number of crashes, with a smoothed density curve.</p></figcaption>
+      <svg id="daily"></svg>
+      <a href="../reports/tables/daily_crashes.csv">csv</a>
+    </figure>
+
+    <figure class="card">
+      <figcaption><h2>Injury share by borough</h2><p>Per 1,000 crashes, 95% interval. Dashed = citywide.</p></figcaption>
+      <svg id="borough"></svg>
+      <a href="../reports/tables/injury_share_by_borough.csv">csv</a>
+    </figure>
+
+    <figure class="card">
+      <figcaption><h2>Injury share by vehicle type</h2><p>First vehicle listed, per 1,000 crashes, 95% interval.</p></figcaption>
+      <svg id="vehicle"></svg>
+      <a href="../reports/tables/injury_share_by_vehicle.csv">csv</a>
+    </figure>
+
+    <figure class="card">
+      <figcaption><h2>Corridors with the highest injury share</h2><p>Top 10 of corridors with 300+ crashes, per 1,000 crashes.</p></figcaption>
+      <svg id="corridor"></svg>
+      <a href="../reports/tables/corridors.csv">csv</a>
+    </figure>
+
+    <figure class="card">
+      <figcaption><h2>Contributing factors</h2><p>First factor listed, % of crashes.</p></figcaption>
+      <svg id="factor"></svg>
+      <a href="../reports/tables/contributing_factors.csv">csv</a>
+    </figure>
+  </main>
+
+  <footer>
+    Source: <a href="https://data.cityofnewyork.us/Public-Safety/Motor-Vehicle-Collisions-Crashes/h9gi-nx95">NYC Open Data, Motor Vehicle Collisions - Crashes</a>.
+    Shares are per reported crash, not per trip or mile: busy streets and common vehicles have more crashes.
+    Built by Datascifer.
+  </footer>
+  <div id="tip" role="status"></div>
+</body>
+</html>

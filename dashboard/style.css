@@ -1,0 +1,57 @@
+:root {
+  --bg: #f6f7f9; --card: #fff; --text: #191919; --muted: #666; --grid: #e6e6e6;
+  --blue: #0072B2; --orange: #E69F00;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0e1013; --card: #15181d; --text: #ececec; --muted: #9aa0a6; --grid: #2a2e35;
+    --blue: #3D9BD6; --orange: #C98700;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0 auto; padding: 24px; max-width: 1200px;
+  background: var(--bg); color: var(--text);
+  font: 15px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+h1 { margin: 0; font-size: 26px; }
+h2 { margin: 0; font-size: 15px; }
+p { margin: 2px 0 0; color: var(--muted); font-size: 13px; }
+a { color: var(--blue); }
+
+.kpis, .grid { display: grid; gap: 16px; margin-top: 20px; align-items: start; }
+.kpis { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
+.grid { grid-template-columns: repeat(auto-fit, minmax(min(440px, 100%), 1fr)); }
+.kpi, .card { background: var(--card); border-radius: 12px; padding: 16px; margin: 0; }
+.kpi b { display: block; font-size: 28px; font-variant-numeric: tabular-nums; }
+.kpi span { color: var(--muted); font-size: 13px; }
+.wide { grid-column: 1 / -1; }
+.card { position: relative; }
+.card > a { position: absolute; top: 14px; right: 16px; font-size: 12px; }
+
+svg { display: block; width: 100%; height: auto; margin-top: 10px; overflow: visible; }
+svg text { fill: var(--muted); font-size: 11px; }
+svg text.value { fill: var(--text); font-variant-numeric: tabular-nums; }
+.axis path, .axis line { stroke: var(--grid); }
+.gridline { stroke: var(--grid); }
+.ref { stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 6 4; }
+.s1 { fill: var(--blue); stroke: var(--blue); }
+.s2 { fill: var(--orange); stroke: var(--orange); }
+.line { fill: none; stroke-width: 2; stroke-linejoin: round; }
+.band { stroke: none; opacity: .14; }
+.whisker { stroke: var(--text); stroke-width: 1.5; }
+.hover { fill: transparent; stroke: none; }
+.hover:hover { fill: var(--text); opacity: .06; }
+
+.key { margin-left: 10px; color: var(--text); stroke: none; background: none; fill: none; }
+.key::before {
+  content: ""; display: inline-block; width: 10px; height: 10px;
+  margin-right: 5px; border-radius: 2px; background: var(--blue);
+}
+.key.s2::before { background: var(--orange); }
+
+#tip {
+  position: fixed; pointer-events: none; opacity: 0; padding: 6px 9px; border-radius: 6px;
+  background: var(--text); color: var(--card); font-size: 12px; white-space: pre; z-index: 9;
+}
+footer { margin: 24px 0 8px; color: var(--muted); font-size: 12px; }
