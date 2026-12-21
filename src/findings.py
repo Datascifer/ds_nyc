@@ -19,3 +19,29 @@ def _per1000(k, n):
 def draft() -> str:
     boro = _read("injury_share_by_borough")
     city = _per1000(boro["injury_crashes"].sum(), boro["crashes"].sum())
+    corr = _read("corridors")
+    top = corr.sort_values("injury_per_1000", ascending=False).iloc[0]
+    hour = _read("injury_share_by_hour")
+    h = hour.sort_values("per_1000", ascending=False).iloc[0]
+    veh = _read("injury_share_by_vehicle")
+    veh = veh[~veh["vehicle_group"].isin(["Other / unclear", "Not recorded"])]
+    v = veh.sort_values("per_1000", ascending=False).iloc[0]
+    sedan = veh.set_index("vehicle_group").loc["Sedan / car"] if "Sedan / car" in set(veh["vehicle_group"]) else None
+
+    where = (f"About {top['injury_per_1000']:.0f} of every 1,000 crashes on {top['street'].title()} "
+             f"({top['borough'].title()}) involved an injury (95% interval {top['per_1000_lo']:.0f} to "
+             f"{top['per_1000_hi']:.0f}), compared with {city[0]:.0f} citywide, the highest of the "
+             f"{len(corr):,} corridors with at least {C.MIN_CRASHES_CORRIDOR} crashes."
+             + ("" if top["per_1000_lo"] > city[0] else
+                " Its interval includes the citywide figure, so no corridor clearly stands out."))
+    when = (f"Crashes at {int(h['hour']):02d}:00 on {h['day_type'].lower()}s were the most likely to involve "
+            f"an injury: {h['per_1000']:.0f} per 1,000 (95% interval {h['per_1000_lo']:.0f} to "
+            f"{h['per_1000_hi']:.0f}), against {city[0]:.0f} across all hours.")
+    what = (f"When the first vehicle listed was {_article(v['vehicle_group'])} {v['vehicle_group'].lower()}, "
+            f"{v['per_1000']:.0f} of every 1,000 crashes involved an injury (95% interval "
+            f"{v['per_1000_lo']:.0f} to {v['per_1000_hi']:.0f})"
+            + (f", compared with {sedan['per_1000']:.0f} when it was a sedan or car." if sedan is not None else "."))
+    b = boro[boro["borough"] != "Not known"]
+    spread = {"what vehicle was involved": veh["per_1000"].max() - veh["per_1000"].min(),
+              "the time of day": hour["per_1000"].max() - hour["per_1000"].min(),
+              "the borough": b["per_1000"].max() - b["per_1000"].min()}
