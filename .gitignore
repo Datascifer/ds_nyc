@@ -221,3 +221,8 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# project data, rebuilt by python -m src.download
+data/raw/
+data/processed/
+*.part
