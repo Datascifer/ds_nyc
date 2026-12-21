@@ -40,3 +40,37 @@ def fit_count_model(d: pd.DataFrame):
     last = train[train["year"] == max(cfg.TRAIN_YEARS)]
     base = last.groupby(["weekday", "month"])["crashes"].mean().rename("baseline")
     test = test.join(base, on=["weekday", "month"])
+    err = {
+        "family": family, "dispersion_poisson": dispersion,
+        "train_years": f"{min(cfg.TRAIN_YEARS)}-{max(cfg.TRAIN_YEARS)}", "test_year": cfg.TEST_YEAR,
+        "mae": _mae(test["crashes"], test["predicted"]), "rmse": _rmse(test["crashes"], test["predicted"]),
+        "mean_error": float((test["predicted"] - test["crashes"]).mean()),
+        "mae_baseline": _mae(test["crashes"], test["baseline"]),
+        "rmse_baseline": _rmse(test["crashes"], test["baseline"]),
+        "mean_test_crashes_per_day": float(test["crashes"].mean()),
+    }
+    err["mape"] = float((abs(test["predicted"] - test["crashes"]) / test["crashes"].clip(lower=1)).mean())
+    return model, test, err
+
+
+def _mae(y, p):
+    return float(np.mean(np.abs(np.asarray(y) - np.asarray(p))))
+
+
+def _rmse(y, p):
+    return float(np.sqrt(np.mean((np.asarray(y) - np.asarray(p)) ** 2)))
+
+
+FEATURES = ["hour", "weekday", "month", "borough", "vehicle_group_1", "vehicle_group_2"]
+
+
+def classifier_frame(df: pd.DataFrame) -> pd.DataFrame:
+    d = df[df["hour"].notna()].copy()
+    d["hour"] = d["hour"].astype(int).astype(str)
+    d["weekday"] = d["weekday"].astype(str)
+    d["month"] = d["month"].astype(str)
+    d["borough"] = d["borough_filled"].fillna("Not known")
+    d["y"] = d["injury"].astype(int)
+    return d[FEATURES + ["y", "year"]]
+
+
