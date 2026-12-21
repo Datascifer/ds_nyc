@@ -1,8 +1,12 @@
 # NYC traffic collisions: where, when and what is involved
 
-An analysis of police-reported motor vehicle collisions in New York City, 2023 through 2025, using the public
+A complete data science project by Datascifer, from raw download to dashboard: data checks and cleaning, SQL metrics
+with confidence intervals, text cleaning, spatial clustering, a street network, two models scored on a held-out year,
+and a D3 dashboard over the result tables. Every number below is rebuilt by the notebooks and covered by 85 tests.
+
+The subject is police-reported motor vehicle collisions in New York City, 2023 through 2025, from the public
 [Motor Vehicle Collisions - Crashes](https://data.cityofnewyork.us/Public-Safety/Motor-Vehicle-Collisions-Crashes/h9gi-nx95/about_data)
-dataset from NYC Open Data, with a small D3 dashboard on top of the result tables.
+dataset on NYC Open Data.
 
 It answers three questions:
 
@@ -14,9 +18,9 @@ It answers three questions:
 
 Of 273,484 crashes, 432 in every 1,000 injured or killed someone. 778 people were killed.
 
-- **Where.** Ocean Ave in Brooklyn has the highest injury share of the 191 corridors with at least 300 crashes: 696 per 1,000 (95% interval 655 to 735). Nine of the top ten corridors are in Brooklyn.
+- **Where.** Ocean Ave in Brooklyn has the highest injury share of the 191 corridors with at least 300 crashes: 696 per 1,000 (95% interval 655 to 735). Nine of the top ten corridors are in Brooklyn. The order within the top ten is not firm: their intervals overlap.
 - **When.** Crashes at 19:00 on weekdays are the most likely to involve an injury: 493 per 1,000 (483 to 503). The share is lowest around 03:00 on weekdays and 06:00 on weekends.
-- **What.** Vehicle type moves the injury share far more than time or place. When the first vehicle listed is an e-scooter, 907 of every 1,000 crashes involve an injury (892 to 920), against 398 for a sedan or car.
+- **What.** Vehicle type moves the injury share far more than time or place. When the first vehicle listed is an e-scooter, 907 of every 1,000 crashes involve an injury (892 to 920), against 398 for a sedan or car. E-bikes (898) and bicycles (882) are close behind.
 
 These are shares of reported crashes, not risk per trip or per mile. A crash involving a bike or scooter is probably more likely to be reported when someone is hurt.
 
@@ -129,4 +133,4 @@ labels/      vehicle type sample for hand labelling
 data/        not committed; rebuilt by src.download
 ```
 
-Code: MIT. Data: NYC Open Data terms of use.
+Author: Datascifer. Code: MIT. Data: NYC Open Data terms of use.
