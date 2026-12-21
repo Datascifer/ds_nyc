@@ -33,3 +33,14 @@ def run_sql(con, name: str, **params) -> pd.DataFrame:
 def wilson(k, n, z: float = 1.96):
     """95% Wilson interval for a proportion; works on arrays, safe for n = 0."""
     k, n = np.asarray(k, float), np.asarray(n, float)
+    with np.errstate(divide="ignore", invalid="ignore"):
+        p = k / n
+        den = 1 + z**2 / n
+        centre = (p + z**2 / (2 * n)) / den
+        half = z * np.sqrt(p * (1 - p) / n + z**2 / (4 * n**2)) / den
+    return p, centre - half, centre + half
+
+
+def add_interval(df: pd.DataFrame, k: str = "injury_crashes", n: str = "crashes", per: int = 1000) -> pd.DataFrame:
+    p, lo, hi = wilson(df[k], df[n])
+    return df.assign(**{f"per_{per}": p * per, f"per_{per}_lo": lo * per, f"per_{per}_hi": hi * per})
