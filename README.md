@@ -60,3 +60,37 @@ Known problems, and what the project does about each:
 - **Injury subtotals.** In 6,908 rows the pedestrian, cyclist and motorist counts do not add up to the total. The total is used.
 - **No exposure data.** There is no traffic volume, so every rate is per crash. A corridor can rank high because it is busy.
 
+## Metrics
+
+| Metric | Definition |
+|---|---|
+| Injury share | Crashes with at least one person injured or killed, per 1,000 crashes, with a 95% Wilson interval |
+| Severe crash | At least one person killed, or at least 3 injured. A proxy: the data has no severity field. 9,509 crashes |
+| Corridor rank | A street within one borough, ranked by injury share, only with at least 300 crashes |
+
+Each metric is one query in `sql/`, run with DuckDB. A test checks that every query uses the same injury definition.
+
+## Method
+
+| Notebook | What it does | Tools |
+|---|---|---|
+| `01_load_and_clean` | Checks the raw file against its hash, checks fields and ranges, counts each fix, writes Parquet | pandas, DuckDB |
+| `02_metrics_and_charts` | Runs the metric queries; charts by hour, month and borough | SQL, Matplotlib |
+| `03_vehicle_text` | Maps vehicle type spellings to a short list with aliases, keyword rules and edit distance | NLTK |
+| `04_hotspots_geo` | Clusters injury crashes (40 m, at least 30 crashes) and checks each cluster's spread | scikit-learn, GeoPy |
+| `05_street_network` | Streets as nodes, intersections as edges; ranks corridors | networkx |
+| `06_models` | Daily count model and an injury classifier, trained on 2023-2024, tested on 2025 | statsmodels, scikit-learn |
+
+Hot spots: 158 clusters hold 5.9% of mapped injury crashes. The largest is Cross Island Pkwy & Hempstead Ave in Queens (112 injury crashes).
+
+### Model results on 2025
+
+| Model | Result | Baseline |
+|---|---|---|
+| Daily crashes (negative binomial) | MAE 27.5 crashes/day, bias +22.7 | MAE 24.4 |
+| Injury classifier (logistic) | AUC 0.670, Brier 0.216 | AUC 0.545, Brier 0.245 |
+
+The count model is worse than the baseline. Crashes fell about 6% from 2024 to 2025, and a model fitted on 2023-2024
+over-predicts on average; last year's average is simply closer. The classifier beats its baseline but is still weak,
+which is expected without speed, weather or traffic volume.
+
