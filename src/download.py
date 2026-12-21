@@ -54,3 +54,13 @@ def expected_rows(session, start: str, end: str) -> int:
 
 def download(start: str, end: str, out_dir: Path = C.DATA_RAW) -> Path:
     import requests
+
+    out_dir.mkdir(parents=True, exist_ok=True)
+    out = out_dir / f"crashes_{start}_{end}.csv"
+    s = requests.Session()
+    if token := os.environ.get("SODA_APP_TOKEN"):
+        s.headers["X-App-Token"] = token
+    n_expected = expected_rows(s, start, end)
+    print(f"{n_expected:,} rows expected for {start} to {end}")
+    offset, n_rows = 0, 0
+    tmp = out.with_suffix(".part")
