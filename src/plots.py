@@ -28,3 +28,12 @@ def style():
         "grid.linewidth": 0.8, "axes.spines.top": False, "axes.spines.right": False,
         "axes.axisbelow": True, "lines.linewidth": 2, "legend.frameon": False,
     })
+
+
+@lru_cache(maxsize=1)
+def provenance() -> dict:
+    try:
+        m = json.loads((C.DATA_RAW / "manifest.json").read_text())
+    except FileNotFoundError:
+        m = {}
+    pkgs = {}
