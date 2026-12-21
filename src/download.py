@@ -29,3 +29,18 @@ def _where(start: str, end: str) -> str:
     return f"crash_date between '{start}T00:00:00' and '{end}T23:59:59'"
 
 
+def _get(session, params: dict, retries: int = 5):
+    for attempt in range(retries):
+        try:
+            r = session.get(C.API_URL, params=params, timeout=120)
+            if r.status_code == 200:
+                return r
+            if r.status_code in (429, 500, 502, 503, 504):
+                raise RuntimeError(f"HTTP {r.status_code}")
+            r.raise_for_status()
+        except Exception as e:  # network errors and retryable statuses
+            if attempt == retries - 1:
+                raise
+            wait = 2 ** attempt
+            print(f"  retry {attempt + 1}/{retries - 1} in {wait}s ({e})", file=sys.stderr)
+            time.sleep(wait)
