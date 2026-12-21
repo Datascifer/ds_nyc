@@ -86,3 +86,14 @@ def _token_matches(tok: str, kw: str) -> bool:
     return False
 
 
+@lru_cache(maxsize=None)
+def classify(raw) -> str:
+    s = normalise(raw)
+    if not s:
+        return NOT_RECORDED
+    if s in ALIASES:
+        return ALIASES[s]
+    toks = s.split()
+    for label, kws in RULES:
+        if any(_token_matches(t, k) for t in toks for k in kws):
+            return label
