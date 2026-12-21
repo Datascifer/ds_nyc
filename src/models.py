@@ -74,3 +74,32 @@ def classifier_frame(df: pd.DataFrame) -> pd.DataFrame:
     return d[FEATURES + ["y", "year"]]
 
 
+def fit_classifier(d: pd.DataFrame, n_boot: int = 500, seed: int = cfg.SEED):
+    train = d[d["year"].isin(cfg.TRAIN_YEARS)]
+    test = d[d["year"] == cfg.TEST_YEAR].copy()
+    enc = OneHotEncoder(handle_unknown="ignore", min_frequency=30)
+    Xtr, Xte = enc.fit_transform(train[FEATURES]), enc.transform(test[FEATURES])
+    clf = LogisticRegression(max_iter=3000, C=1.0).fit(Xtr, train["y"])
+    test["p_model"] = clf.predict_proba(Xte)[:, 1]
+    last = train[train["year"] == max(cfg.TRAIN_YEARS)]
+    rate = last.groupby(["hour", "borough"])["y"].mean().rename("p_baseline")
+    test = test.join(rate, on=["hour", "borough"])
+    test["p_baseline"] = test["p_baseline"].fillna(last["y"].mean()).clip(1e-4, 1 - 1e-4)
+    y = test["y"].to_numpy()
+    rng = np.random.default_rng(seed)
+    aucs = []
+    for _ in range(n_boot):
+        i = rng.integers(0, len(y), len(y))
+        if y[i].min() != y[i].max():
+            aucs.append(roc_auc_score(y[i], test["p_model"].to_numpy()[i]))
+    err = {
+        "train_years": f"{min(cfg.TRAIN_YEARS)}-{max(cfg.TRAIN_YEARS)}", "test_year": cfg.TEST_YEAR,
+        "n_train": len(train), "n_test": len(test), "test_injury_share": float(y.mean()),
+        "auc": float(roc_auc_score(y, test["p_model"])),
+        "auc_95ci": [float(np.percentile(aucs, 2.5)), float(np.percentile(aucs, 97.5))],
+        "auc_baseline": float(roc_auc_score(y, test["p_baseline"])),
+        "brier": float(brier_score_loss(y, test["p_model"])),
+        "brier_baseline": float(brier_score_loss(y, test["p_baseline"])),
+        "log_loss": float(log_loss(y, test["p_model"])),
+        "log_loss_baseline": float(log_loss(y, test["p_baseline"])),
+    }
