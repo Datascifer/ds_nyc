@@ -40,3 +40,14 @@ def test_diffuse_flag_for_chained_cluster():
     assert len(cl) == 1 and bool(cl["diffuse"].iloc[0])
 
 
+def test_fill_borough_from_neighbours():
+    rng = np.random.default_rng(2)
+    a = _blob(40.65, -73.95, 100, 200, rng).assign(borough="BROOKLYN")
+    b = _blob(40.85, -73.88, 100, 200, rng).assign(borough="BRONX")
+    df = pd.concat([a, b], ignore_index=True)
+    df.loc[[0, 150], "borough"] = None
+    df.loc[5, ["latitude", "longitude"]] = np.nan
+    df.loc[5, "borough"] = None
+    filled, info = fill_borough(df)
+    assert filled[0] == "BROOKLYN" and filled[150] == "BRONX" and pd.isna(filled[5])
+    assert info["filled_from_coordinates"] == 2 and info["still_blank"] == 1
