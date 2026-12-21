@@ -8,3 +8,38 @@ import numpy as np
 import pandas as pd
 
 from . import config as C
+
+ABBREV = {
+    "AVENUE": "AVE", "AV": "AVE", "STREET": "ST", "STR": "ST", "ROAD": "RD", "BOULEVARD": "BLVD",
+    "PARKWAY": "PKWY", "EXPRESSWAY": "EXPY", "EXPWY": "EXPY", "PLACE": "PL", "DRIVE": "DR",
+    "LANE": "LN", "TERRACE": "TER", "HIGHWAY": "HWY", "COURT": "CT", "TURNPIKE": "TPKE",
+    "BRIDGE": "BR", "SQUARE": "SQ", "PLAZA": "PLZ", "CRESCENT": "CRES",
+    "EAST": "E", "WEST": "W", "NORTH": "N", "SOUTH": "S", "SAINT": "ST",
+}
+FULL_NAME = {"AVE OF THE AMERICAS": "6 AVE", "AVE OF AMERICAS": "6 AVE"}
+_ORDINAL = re.compile(r"\b(\d+)(ST|ND|RD|TH)\b")
+
+
+def normalise_street(name) -> str | None:
+    if name is None or pd.isna(name):
+        return None
+    s = re.sub(r"[^A-Z0-9 ]", " ", str(name).upper())
+    s = _ORDINAL.sub(r"\1", s)
+    toks = [ABBREV.get(t, t) for t in s.split()]
+    s = " ".join(toks)
+    s = FULL_NAME.get(s, s)
+    return s or None
+
+
+def build_graph(df: pd.DataFrame) -> nx.Graph:
+    d = df.dropna(subset=["on_street", "cross_street", "borough_filled"])
+    d = d[d["on_street"] != d["cross_street"]]
+    a = d["on_street"] + " | " + d["borough_filled"]
+    b = d["cross_street"] + " | " + d["borough_filled"]
+    lo, hi = np.where(a < b, a, b), np.where(a < b, b, a)
+    e = (pd.DataFrame({"u": lo, "v": hi, "injury": d["injury"].astype(int).to_numpy()})
+         .groupby(["u", "v"], as_index=False).agg(crashes=("injury", "size"), injury_crashes=("injury", "sum")))
+    G = nx.Graph()
+    G.add_edges_from((r.u, r.v, {"crashes": r.crashes, "injury_crashes": r.injury_crashes})
+                     for r in e.itertuples(index=False))
+    return G
