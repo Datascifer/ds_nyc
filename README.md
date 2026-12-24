@@ -1,5 +1,7 @@
 # NYC traffic collisions: where, when and what is involved
 
+[![Architecture diagram](https://gitdiagram.com/diagram-badge.svg)](https://gitdiagram.com/datascifer/ds_nyc?utm_source=readme&utm_medium=badge)
+
 A complete data science project by Datascifer, from raw download to dashboard: data checks and cleaning, SQL metrics
 with confidence intervals, text cleaning, spatial clustering, a street network, two models scored on a held-out year,
 and a D3 dashboard over the result tables. Every number below is rebuilt by the notebooks and covered by 85 tests.
